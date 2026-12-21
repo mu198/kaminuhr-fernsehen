@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fernsehen: grosse Senderkacheln fuer Senioren. Oeffnet nur die offiziellen Live-Angebote der Sender
+     und spielt selbst nichts ab. Braucht deshalb keine einzige Berechtigung, auch kein Internet. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.mu1989.fernsehen">
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+        <activity android:name="de.mu1989.fernsehen.Fernsehen" android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:launchMode="singleTask" android:screenOrientation="unspecified">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
