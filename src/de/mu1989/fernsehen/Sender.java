@@ -11,21 +11,23 @@ final class Sender {
         this.id = id; this.name = name; this.info = info; this.farbe = farbe; this.art = art; this.anfangs = anfangs; this.adresse = adresse;
     }
 
-    private static final String ARD = "https://www.ardmediathek.de/ard/live/", ZDF = "https://www.zdf.de/play/live-tv/sender/", KANAL = "https://www.zdf.de/play/zapping/channel/";
+    private static final String ARD = "https://www.ardmediathek.de/live/", ZDF = "https://www.zdf.de/play/live-tv/sender/", KANAL = "https://www.zdf.de/play/zapping/channel/";
 
     static final Sender[] ALLE = {
-        new Sender("daserste", "Das Erste", "ARD", 0xFF1F4E8C, LIVE, true, "https://live.daserste.de/"),
+        new Sender("daserste", "Das Erste", "ARD", 0xFF1F4E8C, LIVE, true, ARD + "Y3JpZDovL2Rhc2Vyc3RlLmRlL2xpdmUvY2xpcC9hYmNhMDdhMy0zNDc2LTQ4NTEtYjE2Mi1mZGU4ZjY0NmQ0YzQ"),
         new Sender("zdf", "ZDF", "Zweites Programm", 0xFFA8481A, LIVE, true, ZDF + "zdf-live-beitrag-100"),
         new Sender("3sat", "3sat", "Kultur und Natur", 0xFF8C2F39, LIVE, true, ZDF + "3sat-live-beitrag-100"),
         new Sender("arte", "arte", "Kultur und Filme", 0xFF9A4B12, LIVE, true, "https://www.arte.tv/de/live/"),
         new Sender("br", "BR", "Bayern", 0xFF2A6F97, LIVE, true, ARD + "Y3JpZDovL2JyLmRlL0xpdmVzdHJlYW0tQlItTm9yZA"),
         new Sender("hr", "hr", "Hessen", 0xFF35597A, LIVE, true, ARD + "Y3JpZDovL2hyLmRlL0xpdmVzdHJlYW0tSFI"),
-        new Sender("mdr", "MDR", "Sachsen, Sachsen-Anhalt, Thüringen", 0xFF2D6A5B, LIVE, true, "https://www.mdr.de/mediathek/livestreams/fernsehen/index.html"),
-        new Sender("ndr", "NDR", "Der Norden", 0xFF27507F, LIVE, true, "https://www.ndr.de/fernsehen/livestream/index.html"),
+        new Sender("mdr", "MDR", "Sachsen", 0xFF2D6A5B, LIVE, true, ARD + "Y3JpZDovL21kci5kZS9MaXZlc3RyZWFtLU1EUi1TYWNoc2Vu"),
+        new Sender("ndr", "NDR", "Der Norden", 0xFF27507F, LIVE, true, "https://www.ndr.de/fernsehen/livestream"),
         new Sender("rbb", "rbb", "Berlin, Brandenburg", 0xFF8A2B2B, LIVE, true, ARD + "Y3JpZDovL3JiYi1vbmxpbmUuZGUvcmJiZmVybnNlaGVuL2xpdmVfYnJhbmRlbmJ1cmcvc2VuZGVwbGF0ei0tLWxpdmVzdHJlYW0tLS1icmFuZGVuYnVyZy0tLWhsczE"),
         new Sender("swr", "SWR", "Der Südwesten", 0xFF4A4E8C, LIVE, true, ARD + "Y3JpZDovL3N3ci5kZS8xMzQ4MTA0Mg"),
         new Sender("wdr", "WDR", "Nordrhein-Westfalen", 0xFF1D5C86, LIVE, true, ARD + "Y3JpZDovL3dkci5kZS9CZWl0cmFnLTNkYTY2NGRlLTE4YzItNDY1MC1hNGZmLTRmNjQxNDcyMDcyYg"),
         new Sender("phoenix", "phoenix", "Politik und Dokus", 0xFF2F6E73, LIVE, true, "https://www.phoenix.de/livestream.html"),
+        new Sender("mdr_st", "MDR", "Sachsen-Anhalt", 0xFF2D6A5B, LIVE, false, "https://www.mdr.de/video/livestreams/sachsen-anhalt"),
+        new Sender("mdr_th", "MDR", "Thüringen", 0xFF2D6A5B, LIVE, false, "https://www.mdr.de/video/livestreams/thueringen"),
         new Sender("sr", "SR", "Saarland", 0xFF2B5D8A, LIVE, false, ARD + "Y3JpZDovL3NyLW9ubGluZS5kZS8yODQ4NjAvbGl2ZXN0cmVhbQ"),
         new Sender("tagesschau24", "tagesschau24", "Nachrichten", 0xFF1C3F70, LIVE, false, ARD + "Y3JpZDovL2Rhc2Vyc3RlLmRlL3RhZ2Vzc2NoYXUvbGl2ZXN0cmVhbQ"),
         new Sender("one", "ONE", "Serien und Filme", 0xFF7A3560, LIVE, false, ARD + "Y3JpZDovL3dkci5kZS9CZWl0cmFnLTFlNjA0YWFlLTViODctNGMzNC04ZDhmLTg4OWI1ZjE2ZDU3Mw"),
