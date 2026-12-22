@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -35,7 +36,8 @@ public class Fernsehen extends Activity {
     private int art = Sender.LIVE;
     private boolean einstellungen;
     private float px; // Bezugsgroesse: kuerzere Bildschirmseite in Pixeln
-    private boolean oeffnetGerade;
+    private boolean oeffnetGerade, ausDemStore;
+    private View hinweisBild;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -52,10 +54,13 @@ public class Fernsehen extends Activity {
 
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); b.putInt("art", art); }
 
-    @Override protected void onResume() { super.onResume(); oeffnetGerade = false; }
+    @Override protected void onResume() { super.onResume(); oeffnetGerade = false;
+        if (ausDemStore) { ausDemStore = false; if (einstellungen) einstellungenZeigen(); }
+    }
 
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
+        if (hinweisBild != null) { hinweisWeg(); return; }
         if (einstellungen || art != Sender.LIVE) { art = Sender.LIVE; kachelnZeigen(); } else super.onBackPressed();
     }
 
@@ -147,30 +152,61 @@ public class Fernsehen extends Activity {
         return k;
     }
 
-    /** Uebergibt die Adresse an Android. Mehrfaches Antippen (zittrige Haende) oeffnet den Sender nur einmal. */
+    /** Oeffnet den Sender in seiner offiziellen App, nie im Browser. Mehrfaches Antippen (zittrige Haende) oeffnet ihn nur einmal. */
     private void oeffnen(Sender s) {
         if (oeffnetGerade) return;
+        SenderApp app = s.app();
+        if (!installiert(app)) { appFehlt(s, app); return; }
         oeffnetGerade = true;
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(s.adresse)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            oeffnetGerade = false;
-            hinweis("Der Sender lässt sich nicht öffnen. Bitte das Personal rufen: Auf dem Gerät fehlt ein Browser oder die App des Senders.");
-        }
+        Intent live = new Intent(Intent.ACTION_VIEW, Uri.parse(s.adresse)).addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage(app.paket).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (starten(live)) return;
+        // Die App kennt diese Adresse nicht: wenigstens ihre Startseite zeigen
+        Intent start = getPackageManager().getLaunchIntentForPackage(app.paket);
+        if (start != null && starten(start)) return;
+        oeffnetGerade = false;
+        hinweis(s.name + " lässt sich gerade nicht öffnen. Bitte das Personal rufen.", null, null);
     }
 
-    private void hinweis(String t) {
+    private boolean starten(Intent i) {
+        try { startActivity(i); return true; } catch (Exception e) { return false; }
+    }
+
+    boolean installiert(SenderApp a) {
+        try { return getPackageManager().getApplicationInfo(a.paket, 0).enabled; } catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    private void appFehlt(Sender s, SenderApp app) {
+        hinweis("Für " + s.name + " fehlt noch die kostenlose App „" + app.name + "“.", "Im Play Store holen", () -> playStore(app));
+    }
+
+    private void playStore(SenderApp a) {
+        ausDemStore = true;
+        if (starten(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + a.paket)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) return;
+        hinweis("Auf diesem Gerät gibt es keinen Play Store. Bitte die App „" + a.name + "“ auf anderem Weg installieren.", null, null);
+    }
+
+    /** Hinweis ueber den ganzen Bildschirm, auf Wunsch mit einem zweiten Knopf. */
+    private void hinweis(String t, String knopfText, Runnable aktion) {
+        hinweisWeg();
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL); l.setGravity(Gravity.CENTER);
         l.setBackgroundColor(0xF51B110B); l.setClickable(true);
         int r = (int) (px * .08f); l.setPadding(r, r, r, r);
         TextView tv = text(t, .042f, false); tv.setGravity(Gravity.CENTER);
         l.addView(tv);
-        Button ok = knopf("Zurück", .04f, KNOPF); ok.setOnClickListener(v -> wurzel.removeView(l));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2); p.topMargin = (int) (px * .05f);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2); p.topMargin = (int) (px * .04f);
+        if (knopfText != null) {
+            Button b = knopf(knopfText, .04f, 0xFF2D6A5B); b.setOnClickListener(v -> { hinweisWeg(); aktion.run(); });
+            l.addView(b, p);
+        }
+        Button ok = knopf("Zurück", .04f, KNOPF); ok.setOnClickListener(v -> hinweisWeg());
         l.addView(ok, p);
+        hinweisBild = l;
         wurzel.addView(l, new FrameLayout.LayoutParams(-1, -1));
     }
+
+    private void hinweisWeg() { if (hinweisBild != null) { wurzel.removeView(hinweisBild); hinweisBild = null; } }
 
     private void lautstaerke(boolean rauf) {
         ((AudioManager) getSystemService(AUDIO_SERVICE)).adjustStreamVolume(AudioManager.STREAM_MUSIC,
@@ -205,8 +241,20 @@ public class Fernsehen extends Activity {
         fertig.setOnClickListener(v -> { art = Sender.LIVE; kachelnZeigen(); });
         kopf.addView(fertig);
         l.addView(kopf);
-        l.addView(text("„Testen“ öffnet den Sender. Beim ersten Mal fragt er nach Cookies, bitte einmal beantworten. "
-            + "Sind die Apps ARD Mediathek, ZDF und ARTE installiert, öffnet Android die Sender dort, sofern die App Links öffnen darf.", .024f, false));
+        l.addView(text("Die Sender laufen in ihren eigenen, kostenlosen Apps:", .028f, false));
+        for (SenderApp a : SenderApp.values()) {
+            boolean da = installiert(a);
+            LinearLayout z = new LinearLayout(this); z.setGravity(Gravity.CENTER_VERTICAL);
+            z.addView(text(a.name + (da ? "  ·  installiert" : "  ·  fehlt noch"), .03f, !da), new LinearLayout.LayoutParams(0, -2, 1));
+            Button b = knopf(da ? "Play Store" : "Im Play Store holen", .024f, da ? KNOPF : 0xFF2D6A5B);
+            b.setOnClickListener(v -> playStore(a));
+            z.addView(b);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = (int) (px * .012f);
+            l.addView(z, p);
+        }
+        TextView hilfe = text("„Testen“ öffnet den Sender. Fragt eine App beim ersten Mal nach dem Datenschutz, bitte einmal beantworten.", .024f, false);
+        hilfe.setPadding(0, (int) (px * .03f), 0, 0);
+        l.addView(hilfe);
         for (Sender s : Sender.ALLE) {
             LinearLayout z = new LinearLayout(this); z.setGravity(Gravity.CENTER_VERTICAL);
             CheckBox c = new CheckBox(this);

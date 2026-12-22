@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fernsehen: grosse Senderkacheln fuer Senioren. Oeffnet nur die offiziellen Live-Angebote der Sender
+<!-- Fernsehen: grosse Senderkacheln fuer Senioren. Oeffnet nur die offiziellen Apps der Sender
      und spielt selbst nichts ab. Braucht deshalb keine einzige Berechtigung, auch kein Internet. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.mu1989.fernsehen">
+    <!-- nachsehen, ob die Apps der Sender installiert sind (Android 11+) -->
+    <queries>
+        <package android:name="de.swr.avp.ard" />
+        <package android:name="com.zdf.android.mediathek" />
+    </queries>
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
         android:enableOnBackInvokedCallback="false">
